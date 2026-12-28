@@ -1,8 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   DashboardMetrics,
-  Order,
-  Product,
   LeaderboardUser,
   SalesReportRow,
   MessageThread,
@@ -14,8 +12,6 @@ import {
 } from '../domain/entities';
 import {
   ApiDashboardRepository,
-  ApiOrderRepository,
-  ApiProductRepository,
   ApiLeaderboardRepository,
   ApiSalesReportRepository,
   ApiMessageRepository,
@@ -26,8 +22,6 @@ import {
 } from '../infrastructure/repositories/ApiRepositories';
 
 const dashboardRepo = new ApiDashboardRepository();
-const orderRepo = new ApiOrderRepository();
-const productRepo = new ApiProductRepository();
 const leaderboardRepo = new ApiLeaderboardRepository();
 const salesReportRepo = new ApiSalesReportRepository();
 const messageRepo = new ApiMessageRepository();
@@ -58,66 +52,6 @@ export function useDashboard() {
   }, [fetchMetrics]);
 
   return { metrics, loading, error, refetch: fetchMetrics };
-}
-
-export function useOrders() {
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchOrders = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await orderRepo.getOrders();
-      setOrders(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load orders');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchOrders();
-  }, [fetchOrders]);
-
-  const addOrder = async (order: Partial<Order>) => {
-    const created = await orderRepo.createOrder(order);
-    setOrders(prev => [created, ...prev]);
-    return created;
-  };
-
-  return { orders, loading, error, addOrder, refetch: fetchOrders };
-}
-
-export function useProducts() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchProducts = useCallback(async () => {
-    try {
-      setLoading(true);
-      const data = await productRepo.getProducts();
-      setProducts(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load products');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchProducts();
-  }, [fetchProducts]);
-
-  const addProduct = async (product: Partial<Product>) => {
-    const created = await productRepo.createProduct(product);
-    setProducts(prev => [created, ...prev]);
-    return created;
-  };
-
-  return { products, loading, error, addProduct, refetch: fetchProducts };
 }
 
 export function useLeaderboard() {

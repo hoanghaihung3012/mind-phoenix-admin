@@ -3,14 +3,12 @@ import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 
 interface MainLayoutProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
+  path: string;
   children: React.ReactNode;
 }
 
 export const MainLayout: React.FC<MainLayoutProps> = ({
-  activeTab,
-  setActiveTab,
+  path,
   children,
 }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -18,8 +16,7 @@ export const MainLayout: React.FC<MainLayoutProps> = ({
   return (
     <div className="flex min-h-screen bg-[#FAFBFC] font-poppins selection:bg-[#5D5FEF] selection:text-white">
       <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
+        path={path}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
       />

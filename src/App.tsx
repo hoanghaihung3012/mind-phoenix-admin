@@ -1,21 +1,52 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { AuthProvider, useAuth } from './application/AuthContext';
-import { LanguageProvider } from './application/LanguageContext';
+import { Link, usePath } from './application/router';
+import { LanguageProvider, useLanguage } from './application/LanguageContext';
 import { LoginPage } from './presentation/pages/LoginPage';
 import { MainLayout } from './presentation/components/layout/MainLayout';
 import { DashboardPage } from './presentation/pages/DashboardPage';
 import { AnalyticsPage } from './presentation/pages/AnalyticsPage';
-import { OrdersPage } from './presentation/pages/OrdersPage';
-import { ProductsPage } from './presentation/pages/ProductsPage';
 import { LeaderboardPage } from './presentation/pages/LeaderboardPage';
 import { ContactsPage } from './presentation/pages/ContactsPage';
 import { LiveRubikPage } from './presentation/pages/LiveRubikPage';
 import { MessagesPage } from './presentation/pages/MessagesPage';
 import { SettingsPage } from './presentation/pages/SettingsPage';
 
+/** Every admin page by address. `title` is a translation key. */
+const ROUTES: Record<string, { title: string; element: React.ReactNode }> = {
+  '/': { title: 'menuDashboard', element: <DashboardPage /> },
+  '/analytics': { title: 'menuAnalytics', element: <AnalyticsPage /> },
+  '/leaderboard': { title: 'menuLeaderboard', element: <LeaderboardPage /> },
+  '/contacts': { title: 'menuContacts', element: <ContactsPage /> },
+  '/live-rubik': { title: 'menuLiveRubik', element: <LiveRubikPage kind="items" /> },
+  '/live-rubik/solves': { title: 'liveRubikTabSolves', element: <LiveRubikPage kind="solves" /> },
+  '/messages': { title: 'menuMessages', element: <MessagesPage /> },
+  '/settings': { title: 'menuSettings', element: <SettingsPage /> },
+};
+
+const NotFound: React.FC = () => {
+  const { t } = useLanguage();
+  return (
+    <div className="py-24 text-center">
+      <h1 className="text-xl font-bold text-[#151D48]">{t('notFoundTitle')}</h1>
+      <Link to="/" className="inline-block mt-4 text-sm font-semibold text-[#5D5FEF] hover:underline">
+        {t('notFoundBack')}
+      </Link>
+    </div>
+  );
+};
+
 const AppContent: React.FC = () => {
   const { user, token, isLoading } = useAuth();
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const { t } = useLanguage();
+  const path = usePath();
+  const route = Object.hasOwn(ROUTES, path) ? ROUTES[path] : undefined;
+  const isSignedIn = Boolean(token && user);
+
+  useEffect(() => {
+    const title = isSignedIn ? t(route?.title ?? 'notFoundTitle') : t('loginPortalTitle');
+    document.title = `${title} · MindPhoenix Admin`;
+  }, [isSignedIn, route, t]);
 
   if (isLoading) {
     return (
@@ -29,23 +60,11 @@ const AppContent: React.FC = () => {
   }
 
   // Admin not logged in: only show admin login (single account)
-  if (!token || !user) {
+  if (!isSignedIn) {
     return <LoginPage />;
   }
 
-  return (
-    <MainLayout activeTab={activeTab} setActiveTab={setActiveTab}>
-      {activeTab === 'dashboard' && <DashboardPage onNavigateTab={setActiveTab} />}
-      {activeTab === 'analytics' && <AnalyticsPage />}
-      {activeTab === 'orders' && <OrdersPage />}
-      {activeTab === 'products' && <ProductsPage />}
-      {activeTab === 'leaderboard' && <LeaderboardPage />}
-      {activeTab === 'contacts' && <ContactsPage />}
-      {activeTab === 'live-rubik' && <LiveRubikPage />}
-      {activeTab === 'messages' && <MessagesPage />}
-      {activeTab === 'settings' && <SettingsPage />}
-    </MainLayout>
-  );
+  return <MainLayout path={path}>{route ? route.element : <NotFound />}</MainLayout>;
 };
 
 export const App: React.FC = () => {

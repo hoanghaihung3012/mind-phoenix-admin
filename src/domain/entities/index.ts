@@ -50,34 +50,6 @@ export interface DashboardMetrics {
   };
 }
 
-export interface Order {
-  id: string;
-  orderNumber: string;
-  customerName: string;
-  customerEmail: string;
-  avatar: string;
-  itemsCount: number;
-  totalAmount: number;
-  status: 'Completed' | 'Processing' | 'Pending' | 'Cancelled';
-  paymentMethod: string;
-  createdAt: string;
-}
-
-export interface Product {
-  id: number;
-  name: string;
-  category: string;
-  sku: string;
-  price: number;
-  stock: number;
-  rating: number;
-  salesCount: number;
-  popularity: number;
-  status: 'In Stock' | 'Low Stock' | 'Out of Stock';
-  color: string;
-  image?: string;
-}
-
 export interface LeaderboardUser {
   id: string;
   rank: number;

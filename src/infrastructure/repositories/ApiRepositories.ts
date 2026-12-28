@@ -1,8 +1,6 @@
 import { ApiClient } from '../api/apiClient';
 import {
   DashboardMetrics,
-  Order,
-  Product,
   LeaderboardUser,
   SalesReportRow,
   MessageThread,
@@ -17,24 +15,6 @@ import {
 export class ApiDashboardRepository {
   async getMetrics(): Promise<DashboardMetrics> {
     return ApiClient.get<DashboardMetrics>('/dashboard');
-  }
-}
-
-export class ApiOrderRepository {
-  async getOrders(): Promise<Order[]> {
-    return ApiClient.get<Order[]>('/orders');
-  }
-  async createOrder(order: Partial<Order>): Promise<Order> {
-    return ApiClient.post<Order>('/orders', order);
-  }
-}
-
-export class ApiProductRepository {
-  async getProducts(): Promise<Product[]> {
-    return ApiClient.get<Product[]>('/products');
-  }
-  async createProduct(product: Partial<Product>): Promise<Product> {
-    return ApiClient.post<Product>('/products', product);
   }
 }
 

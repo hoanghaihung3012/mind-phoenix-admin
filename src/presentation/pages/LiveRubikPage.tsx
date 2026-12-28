@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, ImageOff, Images, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { useLiveRubik } from '../../application/hooks';
+import { navigate } from '../../application/router';
 import { useLanguage } from '../../application/LanguageContext';
 import { Button, Card, Modal, Tabs } from '../components/ui';
 import { RubikFace } from '../../domain/entities';
@@ -94,11 +95,10 @@ const SubmissionImage: React.FC<{
   );
 };
 
-export const LiveRubikPage: React.FC = () => {
+export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
   const { items, solves, usedBytes, maxBytes, loading, error, refetch, loadImage, deleteEntry } = useLiveRubik();
   const { t, language } = useLanguage();
 
-  const [kind, setKind] = useState<Kind>('items');
   const [searchTerm, setSearchTerm] = useState('');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selected, setSelected] = useState<Entry | null>(null);
@@ -106,6 +106,13 @@ export const LiveRubikPage: React.FC = () => {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [bulkProgress, setBulkProgress] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  // Both tabs share this component, so reset per-tab state when the address changes.
+  useEffect(() => {
+    setSelected(null);
+    setVisibleCount(PAGE_SIZE);
+    setActionError(null);
+  }, [kind]);
 
   const entries = useMemo<Entry[]>(
     () =>
@@ -257,12 +264,7 @@ export const LiveRubikPage: React.FC = () => {
             { id: 'solves', label: t('liveRubikTabSolves'), badge: solves.length },
           ]}
           activeTab={kind}
-          onChange={id => {
-            if (bulkProgress !== null) return;
-            setKind(id as Kind);
-            setVisibleCount(PAGE_SIZE);
-            setActionError(null);
-          }}
+          onChange={id => navigate(id === 'solves' ? '/live-rubik/solves' : '/live-rubik')}
         />
       </div>
 

@@ -1,8 +1,6 @@
 import React from 'react';
 import {
   TrendingUp,
-  ShoppingBag,
-  Tag,
   UserPlus,
   Download,
   Users,
@@ -12,6 +10,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useDashboard, useAnalytics } from '../../application/hooks';
+import { Link } from '../../application/router';
 import { useLanguage } from '../../application/LanguageContext';
 import { Card, StatCard, Button, ProgressBar } from '../components/ui';
 import { VisitorInsightsChart } from '../components/charts/VisitorInsightsChart';
@@ -21,11 +20,7 @@ import { TargetVsRealityChart } from '../components/charts/TargetVsRealityChart'
 import { WorldSalesMap } from '../components/charts/WorldSalesMap';
 import { VolumeVsServiceChart } from '../components/charts/VolumeVsServiceChart';
 
-interface DashboardPageProps {
-  onNavigateTab?: (tab: string) => void;
-}
-
-export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) => {
+export const DashboardPage: React.FC = () => {
   const { metrics, loading } = useDashboard();
   const { summary } = useAnalytics(10000);
   const { t, language } = useLanguage();
@@ -41,12 +36,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
   const rawMetrics = (metrics?.todaySales as any)?.metrics;
   const todaySalesVal = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Sales'))?.value || '$1k' : '$1k';
   const todaySalesChange = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Sales'))?.change || '+8%' : '+8%';
-
-  const totalOrdersVal = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Order'))?.value || '300' : '300';
-  const totalOrdersChange = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Order'))?.change || '+5%' : '+5%';
-
-  const productSoldVal = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Product'))?.value || '5' : '5';
-  const productSoldChange = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Product'))?.change || '+1.2%' : '+1.2%';
 
   const newCustomersVal = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Customer'))?.value || '8' : '8';
   const newCustomersChange = rawMetrics ? rawMetrics.find((m: any) => m.title?.includes('Customer'))?.change || '0.5%' : '0.5%';
@@ -95,15 +84,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
             </div>
           </div>
 
-          {onNavigateTab && (
-            <button
-              onClick={() => onNavigateTab('analytics')}
-              className="bg-white text-[#5D5FEF] font-bold px-4 py-2 rounded-xl shadow-md hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-xs shrink-0 cursor-pointer"
-            >
-              {t('viewAnalyticsBtn')}
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <Link
+            to="/analytics"
+            className="bg-white text-[#5D5FEF] font-bold px-4 py-2 rounded-xl shadow-md hover:bg-slate-50 transition-colors flex items-center gap-1.5 text-xs shrink-0 cursor-pointer"
+          >
+            {t('viewAnalyticsBtn')}
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
         </div>
       </div>
 
@@ -117,27 +104,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
           </Button>
         }
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-2">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
           <StatCard
             variant="pink"
             icon={<TrendingUp className="w-5 h-5" />}
             value={todaySalesVal}
             title={t('totalSales')}
             change={todaySalesChange}
-          />
-          <StatCard
-            variant="orange"
-            icon={<ShoppingBag className="w-5 h-5" />}
-            value={totalOrdersVal}
-            title={t('totalOrders')}
-            change={totalOrdersChange}
-          />
-          <StatCard
-            variant="green"
-            icon={<Tag className="w-5 h-5" />}
-            value={productSoldVal}
-            title={t('productSold')}
-            change={productSoldChange}
           />
           <StatCard
             variant="purple"
@@ -156,14 +129,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
           title={t('topPlayedGames')}
           subtitle={t('minigameSubtitle')}
           action={
-            onNavigateTab && (
-              <button
-                onClick={() => onNavigateTab('analytics')}
-                className="text-xs text-[#5D5FEF] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                {t('viewDetails')} <ArrowRight className="w-3 h-3" />
-              </button>
-            )
+            <Link
+              to="/analytics"
+              className="text-xs text-[#5D5FEF] hover:underline font-semibold flex items-center gap-1"
+            >
+              {t('viewDetails')} <ArrowRight className="w-3 h-3" />
+            </Link>
           }
         >
           <div className="space-y-3 mt-2">
@@ -192,14 +163,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
           title={t('topTools')}
           subtitle={t('toolSubtitle')}
           action={
-            onNavigateTab && (
-              <button
-                onClick={() => onNavigateTab('analytics')}
-                className="text-xs text-[#5D5FEF] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                {t('viewDetails')} <ArrowRight className="w-3 h-3" />
-              </button>
-            )
+            <Link
+              to="/analytics"
+              className="text-xs text-[#5D5FEF] hover:underline font-semibold flex items-center gap-1"
+            >
+              {t('viewDetails')} <ArrowRight className="w-3 h-3" />
+            </Link>
           }
         >
           <div className="space-y-3 mt-2">
@@ -278,30 +247,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigateTab }) =
         </Card>
       </div>
 
-      {/* Row 4: Top Products, World Sales & Volume vs Service */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card title={t('topProducts')}>
-          <div className="space-y-4 mt-2">
-            {(metrics?.topProducts || []).map(p => (
-              <div key={p.id} className="flex items-center justify-between">
-                <div className="flex-1 pr-4">
-                  <div className="flex justify-between items-center text-xs font-semibold text-[#151D48] mb-1.5">
-                    <span>{p.name}</span>
-                    <span className="text-[#737791] font-normal">{p.salesCount} {language === 'vi' ? 'đã bán' : 'sales'}</span>
-                  </div>
-                  <ProgressBar value={p.popularity} color={p.color} height="h-1.5" />
-                </div>
-                <div
-                  className="px-2 py-0.5 rounded text-[11px] font-bold"
-                  style={{ backgroundColor: `${p.color}20`, color: p.color }}
-                >
-                  {p.popularity}%
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
-
+      {/* Row 4: World Sales & Volume vs Service */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card title={t('salesMapping')}>
           <WorldSalesMap data={metrics?.worldSalesMap} />
         </Card>

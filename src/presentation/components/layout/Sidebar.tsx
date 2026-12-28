@@ -3,8 +3,6 @@ import {
   LayoutDashboard,
   Activity,
   Trophy,
-  ShoppingCart,
-  ShoppingBag,
   MessageSquare,
   Settings,
   LogOut,
@@ -15,18 +13,17 @@ import {
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useAuth } from '../../../application/AuthContext';
+import { Link } from '../../../application/router';
 import { useLanguage } from '../../../application/LanguageContext';
 
 interface SidebarProps {
-  activeTab: string;
-  setActiveTab: (tab: string) => void;
+  path: string;
   isOpen?: boolean;
   onClose?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
-  activeTab,
-  setActiveTab,
+  path,
   isOpen = false,
   onClose,
 }) => {
@@ -34,23 +31,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { t } = useLanguage();
 
   const menuItems = [
-    { id: 'dashboard', label: t('menuDashboard'), icon: <LayoutDashboard className="w-5 h-5" /> },
-    { id: 'analytics', label: t('menuAnalytics'), icon: <Activity className="w-5 h-5" /> },
-    { id: 'leaderboard', label: t('menuLeaderboard'), icon: <Trophy className="w-5 h-5" /> },
-    { id: 'orders', label: t('menuOrders'), icon: <ShoppingCart className="w-5 h-5" /> },
-    { id: 'products', label: t('menuProducts'), icon: <ShoppingBag className="w-5 h-5" /> },
-    { id: 'contacts', label: t('menuContacts'), icon: <Inbox className="w-5 h-5" /> },
-    { id: 'live-rubik', label: t('menuLiveRubik'), icon: <Images className="w-5 h-5" /> },
-    { id: 'messages', label: t('menuMessages'), icon: <MessageSquare className="w-5 h-5" /> },
-    { id: 'settings', label: t('menuSettings'), icon: <Settings className="w-5 h-5" /> },
+    { to: '/', label: t('menuDashboard'), icon: <LayoutDashboard className="w-5 h-5" /> },
+    { to: '/analytics', label: t('menuAnalytics'), icon: <Activity className="w-5 h-5" /> },
+    { to: '/leaderboard', label: t('menuLeaderboard'), icon: <Trophy className="w-5 h-5" /> },
+    { to: '/contacts', label: t('menuContacts'), icon: <Inbox className="w-5 h-5" /> },
+    { to: '/live-rubik', label: t('menuLiveRubik'), icon: <Images className="w-5 h-5" /> },
+    { to: '/messages', label: t('menuMessages'), icon: <MessageSquare className="w-5 h-5" /> },
+    { to: '/settings', label: t('menuSettings'), icon: <Settings className="w-5 h-5" /> },
   ];
-
-  const handleSelectTab = (id: string) => {
-    setActiveTab(id);
-    if (onClose) {
-      onClose();
-    }
-  };
 
   const handleLogout = () => {
     if (window.confirm(t('logoutConfirm'))) {
@@ -111,11 +99,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {/* Navigation Menu */}
           <nav className="space-y-1.5">
             {menuItems.map(item => {
-              const isActive = activeTab === item.id;
+              const isActive = path === item.to || (item.to !== '/' && path.startsWith(`${item.to}/`));
               return (
-                <button
-                  key={item.id}
-                  onClick={() => handleSelectTab(item.id)}
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  onClick={() => onClose?.()}
+                  aria-current={isActive ? 'page' : undefined}
                   className={clsx(
                     'w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 text-left',
                     isActive
@@ -127,7 +117,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     {item.icon}
                   </span>
                   <span>{item.label}</span>
-                </button>
+                </Link>
               );
             })}
           </nav>
