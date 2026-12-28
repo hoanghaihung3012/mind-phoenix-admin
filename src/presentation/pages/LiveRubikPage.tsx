@@ -4,7 +4,7 @@ import { useLiveRubik } from '../../application/hooks';
 import { navigate } from '../../application/router';
 import { useLanguage } from '../../application/LanguageContext';
 import { Button, Card, Modal, Tabs } from '../components/ui';
-import { RubikFace } from '../../domain/entities';
+import { RubikColors, RubikFace } from '../../domain/entities';
 
 const PAGE_SIZE = 24;
 const EXTENSIONS: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -14,27 +14,51 @@ const FACE_TOP: Record<RubikFace, RubikFace> = {
   white: 'blue', green: 'white', red: 'white', blue: 'white', orange: 'white', yellow: 'green',
 };
 
+const STICKER_COLORS: Record<RubikFace, string> = {
+  white: '#ffffff', green: '#1fa34a', red: '#d62839', blue: '#1f5fd6', orange: '#ff7a1a', yellow: '#ffd500',
+};
+
+/** Where each face sits when the cube is unfolded with green in front and white on top (row / column). */
+const NET_POSITION: Record<RubikFace, string> = {
+  white: '1 / 2', orange: '2 / 1', green: '2 / 2', red: '2 / 3', blue: '2 / 4', yellow: '3 / 2',
+};
+
 type Kind = 'items' | 'solves';
 type EntryImage = { id: string; mimeType: string; face?: RubikFace };
 
-/** One card: a single picture, or the six faces of one viewer's cube. */
+/** One card: a single picture, six face photos, or a cube coloured in by hand (`cube`, no images). */
 interface Entry {
   id: string;
   youtubeName: string;
-  size: number;
   createdAt: string;
   images: EntryImage[];
+  size?: number;
+  cube?: RubikColors;
 }
 
 const formatSize = (bytes: number) =>
   bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 
-function getFileName(entry: Entry, image: EntryImage) {
+function getBaseName(entry: Entry) {
   const name = entry.youtubeName.replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'image';
   const time = entry.createdAt.slice(0, 19).replace(/[:T]/g, '-');
-  const face = image.face ? `_${entry.images.indexOf(image) + 1}-${image.face}` : '';
-  return `${name}_${time}_${entry.id.slice(0, 4)}${face}.${EXTENSIONS[image.mimeType] || 'jpg'}`;
+  return `${name}_${time}_${entry.id.slice(0, 4)}`;
 }
+
+/** The files behind one card. */
+function getFiles(entry: Entry, loadImage: (id: string) => Promise<Blob>) {
+  const { cube, images, youtubeName, createdAt } = entry;
+  if (cube) {
+    const json = JSON.stringify({ youtubeName, createdAt, faces: cube }, null, 2);
+    return [{ name: `${getBaseName(entry)}.json`, load: async () => new Blob([json], { type: 'application/json' }) }];
+  }
+  return images.map((image, index) => ({
+    name: `${getBaseName(entry)}${image.face ? `_${index + 1}-${image.face}` : ''}.${EXTENSIONS[image.mimeType] || 'jpg'}`,
+    load: () => loadImage(image.id),
+  }));
+}
+
+const countFiles = (entry: Entry) => (entry.cube ? 1 : entry.images.length);
 
 function saveBlob(blob: Blob, fileName: string) {
   const url = URL.createObjectURL(blob);
@@ -95,8 +119,25 @@ const SubmissionImage: React.FC<{
   );
 };
 
+/** The whole cube unfolded, so neighbouring faces line up. */
+const CubeNet: React.FC<{ cube: RubikColors; label: string; className: string }> = ({ cube, label, className }) => (
+  <div role="img" aria-label={label} className={`grid grid-cols-4 grid-rows-3 gap-1 aspect-[4/3] ${className}`}>
+    {(Object.keys(NET_POSITION) as RubikFace[]).map(face => (
+      <div
+        key={face}
+        style={{ gridArea: NET_POSITION[face] }}
+        className="grid grid-cols-3 grid-rows-3 gap-[2px] p-[2px] rounded bg-[#151D48]"
+      >
+        {cube[face].map((color, index) => (
+          <span key={index} className="rounded-[2px]" style={{ background: STICKER_COLORS[color] }} />
+        ))}
+      </div>
+    ))}
+  </div>
+);
+
 export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
-  const { items, solves, usedBytes, maxBytes, loading, error, refetch, loadImage, deleteEntry } = useLiveRubik();
+  const { items, solves, cubes, usedBytes, maxBytes, loading, error, refetch, loadImage, deleteEntry } = useLiveRubik();
   const { t, language } = useLanguage();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -117,9 +158,12 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
   const entries = useMemo<Entry[]>(
     () =>
       kind === 'solves'
-        ? solves.map(({ faces, ...solve }) => ({ ...solve, images: faces }))
+        ? [
+            ...solves.map(({ faces, ...solve }) => ({ ...solve, images: faces })),
+            ...cubes.map(({ faces, ...cube }) => ({ ...cube, images: [], cube: faces })),
+          ].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         : items.map(({ mimeType, ...item }) => ({ ...item, images: [{ id: item.id, mimeType }] })),
-    [kind, items, solves]
+    [kind, items, solves, cubes]
   );
 
   const filtered = useMemo(() => {
@@ -132,7 +176,7 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
 
   const openEntry = (entry: Entry) => {
     setSelected(entry);
-    setShownImageId(entry.images[0].id);
+    setShownImageId(entry.images[0]?.id ?? null);
   };
 
   const formatDate = (iso: string) =>
@@ -144,15 +188,15 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
       minute: '2-digit',
     });
 
-  /** Saves every image of the given entries, reporting any that failed. */
+  /** Saves every file of the given entries, reporting any that failed. */
   const download = async (targets: Entry[], onProgress?: (done: number) => void) => {
     setActionError(null);
-    const files = targets.flatMap(entry => entry.images.map(image => ({ entry, image })));
+    const files = targets.flatMap(entry => getFiles(entry, loadImage));
     let failures = 0;
-    for (const [index, { entry, image }] of files.entries()) {
+    for (const [index, file] of files.entries()) {
       onProgress?.(index + 1);
       try {
-        saveBlob(await loadImage(image.id), getFileName(entry, image));
+        saveBlob(await file.load(), file.name);
         // Browsers drop downloads that are triggered back to back.
         if (index < files.length - 1) await new Promise(resolve => setTimeout(resolve, 300));
       } catch {
@@ -175,12 +219,14 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
   };
 
   const handleDelete = async (entry: Entry) => {
-    const question = t(kind === 'solves' ? 'liveRubikDeleteSolveConfirm' : 'liveRubikDeleteConfirm');
+    const question = t(
+      entry.cube ? 'liveRubikDeleteCubeConfirm' : kind === 'solves' ? 'liveRubikDeleteSolveConfirm' : 'liveRubikDeleteConfirm'
+    );
     if (!window.confirm(`${question} (${entry.youtubeName})`)) return;
     setBusyId(entry.id);
     setActionError(null);
     try {
-      await deleteEntry(kind, entry.id);
+      await deleteEntry(entry.cube ? 'cubes' : kind, entry.id);
       setSelected(null);
     } catch {
       setActionError(t('liveRubikDeleteError'));
@@ -198,7 +244,7 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
         onClick={() => handleDownload(item)}
         icon={<Download className="w-4 h-4" />}
       >
-        {t(kind === 'solves' ? 'liveRubikDownloadFaces' : 'liveRubikDownload')}
+        {t(item.cube ? 'liveRubikDownloadCube' : kind === 'solves' ? 'liveRubikDownloadFaces' : 'liveRubikDownload')}
       </Button>
       <Button
         size="sm"
@@ -213,7 +259,7 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
     </div>
   );
 
-  const imageCount = filtered.reduce((sum, entry) => sum + entry.images.length, 0);
+  const fileCount = filtered.reduce((sum, entry) => sum + countFiles(entry), 0);
   const shownImage = selected?.images.find(image => image.id === shownImageId);
   const message = actionError || (error ? `${t('liveRubikLoadError')} (${error})` : null);
 
@@ -245,8 +291,8 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
             icon={<Download className="w-4 h-4" />}
           >
             {bulkProgress !== null
-              ? `${bulkProgress}/${imageCount}`
-              : `${t('liveRubikDownloadAll')} (${imageCount})`}
+              ? `${bulkProgress}/${fileCount}`
+              : `${t('liveRubikDownloadAll')} (${fileCount})`}
           </Button>
         </div>
       </div>
@@ -261,7 +307,7 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
         <Tabs
           tabs={[
             { id: 'items', label: t('liveRubikTabPictures'), badge: items.length },
-            { id: 'solves', label: t('liveRubikTabSolves'), badge: solves.length },
+            { id: 'solves', label: t('liveRubikTabSolves'), badge: solves.length + cubes.length },
           ]}
           activeTab={kind}
           onChange={id => navigate(id === 'solves' ? '/live-rubik/solves' : '/live-rubik')}
@@ -305,7 +351,9 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
                 aria-label={`${t('liveRubikView')}: ${item.youtubeName}`}
                 className="block w-full h-48 bg-[#F9FAFB]"
               >
-                {item.images.length > 1 ? (
+                {item.cube ? (
+                  <CubeNet cube={item.cube} label="" className="h-full p-3 mx-auto" />
+                ) : item.images.length > 1 ? (
                   <div className="grid grid-cols-3 grid-rows-2 gap-0.5 w-full h-full">
                     {item.images.map(image => (
                       <div key={image.id} className="h-[95px] overflow-hidden">
@@ -323,7 +371,7 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
                     {item.youtubeName}
                   </div>
                   <div className="text-[11px] text-[#737791] mt-0.5">
-                    {formatDate(item.createdAt)} · {formatSize(item.size)}
+                    {formatDate(item.createdAt)} · {item.size === undefined ? t('liveRubikPainted') : formatSize(item.size)}
                   </div>
                 </div>
                 {renderActions(item)}
@@ -342,6 +390,13 @@ export const LiveRubikPage: React.FC<{ kind: Kind }> = ({ kind }) => {
       )}
 
       <Modal isOpen={selected !== null} onClose={() => setSelected(null)} title={selected?.youtubeName || ''}>
+        {selected?.cube && (
+          <div className="space-y-4">
+            <CubeNet cube={selected.cube} label={selected.youtubeName} className="w-full" />
+            <p className="text-center text-xs text-[#737791]">{t('liveRubikNetHint')}</p>
+            {renderActions(selected)}
+          </div>
+        )}
         {selected && shownImage && (
           <div className="space-y-4">
             <SubmissionImage

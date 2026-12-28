@@ -141,9 +141,21 @@ export interface LiveRubikSolve {
   faces: { id: string; face: RubikFace; mimeType: string; size: number }[];
 }
 
+/** Nine sticker colours per face, row by row from the top left. */
+export type RubikColors = Record<RubikFace, RubikFace[]>;
+
+/** A cube the viewer coloured in by hand instead of photographing. */
+export interface LiveRubikCube {
+  id: string;
+  youtubeName: string;
+  createdAt: string;
+  faces: RubikColors;
+}
+
 export interface LiveRubikOverview {
   items: LiveRubikSubmission[];
   solves: LiveRubikSolve[];
+  cubes: LiveRubikCube[];
   usedBytes: number;
   maxBytes: number;
 }
