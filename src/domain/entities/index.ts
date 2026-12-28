@@ -159,8 +159,19 @@ export interface LiveRubikSubmission {
   createdAt: string;
 }
 
+export type RubikFace = 'white' | 'green' | 'red' | 'blue' | 'orange' | 'yellow';
+
+export interface LiveRubikSolve {
+  id: string;
+  youtubeName: string;
+  size: number;
+  createdAt: string;
+  faces: { id: string; face: RubikFace; mimeType: string; size: number }[];
+}
+
 export interface LiveRubikOverview {
   items: LiveRubikSubmission[];
+  solves: LiveRubikSolve[];
   usedBytes: number;
   maxBytes: number;
 }

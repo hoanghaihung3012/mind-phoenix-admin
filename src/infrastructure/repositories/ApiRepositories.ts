@@ -98,6 +98,9 @@ export class ApiLiveRubikRepository {
   async deleteSubmission(id: string): Promise<{ success: boolean }> {
     return ApiClient.delete<{ success: boolean }>(`/live-rubik/submissions/${id}`);
   }
+  async deleteSolve(id: string): Promise<{ success: boolean }> {
+    return ApiClient.delete<{ success: boolean }>(`/live-rubik/solves/${id}`);
+  }
 }
 
 export class ApiAnalyticsRepository {

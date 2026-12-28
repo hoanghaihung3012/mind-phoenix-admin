@@ -294,14 +294,15 @@ export function useContacts() {
 const loadLiveRubikImage = (id: string) => liveRubikRepo.getImage(id);
 
 export function useLiveRubik() {
-  const [overview, setOverview] = useState<LiveRubikOverview>({ items: [], usedBytes: 0, maxBytes: 0 });
+  const [overview, setOverview] = useState<LiveRubikOverview>({ items: [], solves: [], usedBytes: 0, maxBytes: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchOverview = useCallback(async () => {
     try {
       setLoading(true);
-      setOverview(await liveRubikRepo.getOverview());
+      const data = await liveRubikRepo.getOverview();
+      setOverview({ ...data, solves: data.solves ?? [] });
       setError(null);
     } catch (err: any) {
       setError(err.message || 'Failed to load images');
@@ -314,19 +315,21 @@ export function useLiveRubik() {
     fetchOverview();
   }, [fetchOverview]);
 
-  const deleteSubmission = async (id: string) => {
-    await liveRubikRepo.deleteSubmission(id);
+  const deleteEntry = async (kind: 'items' | 'solves', id: string) => {
+    if (kind === 'solves') await liveRubikRepo.deleteSolve(id);
+    else await liveRubikRepo.deleteSubmission(id);
     setOverview(prev => {
-      const removed = prev.items.find(item => item.id === id);
+      const removed = [...prev.items, ...prev.solves].find(entry => entry.id === id);
       return {
         ...prev,
-        items: prev.items.filter(item => item.id !== id),
+        items: prev.items.filter(entry => entry.id !== id),
+        solves: prev.solves.filter(entry => entry.id !== id),
         usedBytes: prev.usedBytes - (removed?.size ?? 0),
       };
     });
   };
 
-  return { ...overview, loading, error, refetch: fetchOverview, loadImage: loadLiveRubikImage, deleteSubmission };
+  return { ...overview, loading, error, refetch: fetchOverview, loadImage: loadLiveRubikImage, deleteEntry };
 }
 
 export function useAnalytics(pollInterval = 10000) {
