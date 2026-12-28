@@ -10,6 +10,7 @@ import {
   LogOut,
   Flame,
   Inbox,
+  Images,
   X,
 } from 'lucide-react';
 import { clsx } from 'clsx';
@@ -39,6 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'orders', label: t('menuOrders'), icon: <ShoppingCart className="w-5 h-5" /> },
     { id: 'products', label: t('menuProducts'), icon: <ShoppingBag className="w-5 h-5" /> },
     { id: 'contacts', label: t('menuContacts'), icon: <Inbox className="w-5 h-5" /> },
+    { id: 'live-rubik', label: t('menuLiveRubik'), icon: <Images className="w-5 h-5" /> },
     { id: 'messages', label: t('menuMessages'), icon: <MessageSquare className="w-5 h-5" /> },
     { id: 'settings', label: t('menuSettings'), icon: <Settings className="w-5 h-5" /> },
   ];

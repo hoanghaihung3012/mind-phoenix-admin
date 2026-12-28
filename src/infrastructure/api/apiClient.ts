@@ -37,6 +37,16 @@ export class ApiClient {
     }
   }
 
+  /** Fetch a protected binary file (e.g. an image) with the admin token. */
+  static async getBlob(endpoint: string): Promise<Blob> {
+    const token = this.getToken();
+    const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    });
+    if (!response.ok) throw new Error(`Request failed with status ${response.status}`);
+    return response.blob();
+  }
+
   static get<T>(endpoint: string): Promise<T> {
     return this.request<T>(endpoint, { method: 'GET' });
   }

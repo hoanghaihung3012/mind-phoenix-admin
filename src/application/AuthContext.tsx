@@ -7,13 +7,13 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<void>;
-  loginAsAdmin: () => Promise<void>;
   logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 const authRepo = new ApiAuthRepository();
+const ADMIN_USER_ID = 'user-admin-hhh';
 const ADMIN_TOKEN_KEY = 'mindphoenix_admin_token';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -33,20 +33,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const me = await authRepo.getMe();
         setUser(me);
       } catch {
-        // Fallback for offline/development if token is hhh session
-        if (savedToken.includes('admin')) {
-          setUser({
-            id: 'user-admin-hhh',
-            name: 'Administrator',
-            email: 'hhh',
-            role: 'Admin',
-            avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100',
-            createdAt: new Date().toISOString(),
-          });
-        } else {
-          localStorage.removeItem(ADMIN_TOKEN_KEY);
-          setToken(null);
-        }
+        localStorage.removeItem(ADMIN_TOKEN_KEY);
+        setToken(null);
       } finally {
         setIsLoading(false);
       }
@@ -56,34 +44,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = async (credentials: LoginCredentials) => {
-    try {
-      const res = await authRepo.login(credentials);
-      localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
-      setToken(res.token);
-      setUser(res.user);
-    } catch (err: any) {
-      // Direct offline fallback for single admin account hhh/hhh
-      if (credentials.email.trim() === 'hhh' && credentials.password === 'hhh') {
-        const adminUser: User = {
-          id: 'user-admin-hhh',
-          name: 'Administrator',
-          email: 'hhh',
-          role: 'Admin',
-          avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100',
-          createdAt: new Date().toISOString(),
-        };
-        const demoToken = 'mock-admin-token-' + Date.now();
-        localStorage.setItem(ADMIN_TOKEN_KEY, demoToken);
-        setToken(demoToken);
-        setUser(adminUser);
-        return;
-      }
-      throw err;
+    const res = await authRepo.login(credentials);
+    // Student accounts share this login API but must not enter the dashboard.
+    if (res.user.id !== ADMIN_USER_ID) {
+      throw new Error('Invalid email or password.');
     }
-  };
-
-  const loginAsAdmin = async () => {
-    await login({ email: 'hhh', password: 'hhh' });
+    localStorage.setItem(ADMIN_TOKEN_KEY, res.token);
+    setToken(res.token);
+    setUser(res.user);
   };
 
   const logout = async () => {
@@ -97,7 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, loginAsAdmin, logout }}>
+    <AuthContext.Provider value={{ user, token, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

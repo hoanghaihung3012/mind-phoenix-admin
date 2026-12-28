@@ -9,6 +9,7 @@ import {
   Message,
   AppSettings,
   Contact,
+  LiveRubikOverview,
   AnalyticsSummary,
 } from '../domain/entities';
 import {
@@ -20,6 +21,7 @@ import {
   ApiMessageRepository,
   ApiSettingsRepository,
   ApiContactRepository,
+  ApiLiveRubikRepository,
   ApiAnalyticsRepository,
 } from '../infrastructure/repositories/ApiRepositories';
 
@@ -31,6 +33,7 @@ const salesReportRepo = new ApiSalesReportRepository();
 const messageRepo = new ApiMessageRepository();
 const settingsRepo = new ApiSettingsRepository();
 const contactRepo = new ApiContactRepository();
+const liveRubikRepo = new ApiLiveRubikRepository();
 const analyticsRepo = new ApiAnalyticsRepository();
 
 export function useDashboard() {
@@ -286,6 +289,44 @@ export function useContacts() {
   };
 
   return { contacts, loading, error, refetch: fetchContacts, updateStatus, deleteContact };
+}
+
+const loadLiveRubikImage = (id: string) => liveRubikRepo.getImage(id);
+
+export function useLiveRubik() {
+  const [overview, setOverview] = useState<LiveRubikOverview>({ items: [], usedBytes: 0, maxBytes: 0 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchOverview = useCallback(async () => {
+    try {
+      setLoading(true);
+      setOverview(await liveRubikRepo.getOverview());
+      setError(null);
+    } catch (err: any) {
+      setError(err.message || 'Failed to load images');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchOverview();
+  }, [fetchOverview]);
+
+  const deleteSubmission = async (id: string) => {
+    await liveRubikRepo.deleteSubmission(id);
+    setOverview(prev => {
+      const removed = prev.items.find(item => item.id === id);
+      return {
+        ...prev,
+        items: prev.items.filter(item => item.id !== id),
+        usedBytes: prev.usedBytes - (removed?.size ?? 0),
+      };
+    });
+  };
+
+  return { ...overview, loading, error, refetch: fetchOverview, loadImage: loadLiveRubikImage, deleteSubmission };
 }
 
 export function useAnalytics(pollInterval = 10000) {

@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
-import { Lock, ArrowRight, ShieldCheck, AlertCircle, KeyRound, Flame } from 'lucide-react';
+import { Lock, ArrowRight, AlertCircle, KeyRound, Flame } from 'lucide-react';
 import { useAuth } from '../../application/AuthContext';
 import { useLanguage } from '../../application/LanguageContext';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 
 export const LoginPage: React.FC = () => {
-  const { login, loginAsAdmin } = useAuth();
+  const { login } = useAuth();
   const { language, toggleLanguage, t } = useLanguage();
-  const [username, setUsername] = useState('hhh');
-  const [password, setPassword] = useState('hhh');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -17,29 +17,11 @@ export const LoginPage: React.FC = () => {
     e.preventDefault();
     setError(null);
 
-    // Only allow admin account hhh / hhh
-    if (username.trim() !== 'hhh' || password !== 'hhh') {
-      setError(t('loginErrorWrongCreds'));
-      return;
-    }
-
     setIsLoading(true);
     try {
       await login({ email: username.trim(), password });
     } catch (err: any) {
-      setError(err.message || (language === 'vi' ? 'Đăng nhập thất bại' : 'Login failed'));
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleQuickAdminLogin = async () => {
-    setError(null);
-    setIsLoading(true);
-    try {
-      await loginAsAdmin();
-    } catch (err: any) {
-      setError(err.message || (language === 'vi' ? 'Không thể đăng nhập admin' : 'Cannot login as admin'));
+      setError(err.message === 'Invalid email or password.' ? t('loginErrorWrongCreds') : err.message || (language === 'vi' ? 'Đăng nhập thất bại' : 'Login failed'));
     } finally {
       setIsLoading(false);
     }
@@ -78,10 +60,6 @@ export const LoginPage: React.FC = () => {
           <p className="text-xs text-[#737791] mt-1.5">
             {t('loginPortalSub')}
           </p>
-          <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 bg-[#F4F5FF] text-[#5D5FEF] rounded-full text-xs font-semibold">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Admin duy nhất: hhh / hhh</span>
-          </div>
         </div>
 
         {/* Error Alert */}
@@ -97,7 +75,7 @@ export const LoginPage: React.FC = () => {
           <Input
             label={t('loginUserLabel')}
             type="text"
-            placeholder="hhh"
+            autoComplete="username"
             value={username}
             onChange={e => setUsername(e.target.value)}
             icon={<KeyRound className="w-4 h-4" />}
@@ -107,7 +85,7 @@ export const LoginPage: React.FC = () => {
           <Input
             label={t('loginPassLabel')}
             type="password"
-            placeholder="hhh"
+            autoComplete="current-password"
             value={password}
             onChange={e => setPassword(e.target.value)}
             icon={<Lock className="w-4 h-4" />}
@@ -125,31 +103,6 @@ export const LoginPage: React.FC = () => {
             {t('loginBtn')}
           </Button>
         </form>
-
-        {/* Quick Demo Access Button */}
-        <div className="mt-6 pt-6 border-t border-[#EFF1F6]">
-          <button
-            type="button"
-            onClick={handleQuickAdminLogin}
-            disabled={isLoading}
-            className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-[#F4F5FF] hover:bg-[#E8EAFF] border border-[#5D5FEF]/20 text-[#5D5FEF] transition-all group cursor-pointer"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-[#5D5FEF] text-white flex items-center justify-center shadow-sm">
-                <ShieldCheck className="w-4 h-4" />
-              </div>
-              <div className="text-left">
-                <p className="text-xs font-bold text-[#151D48] group-hover:text-[#5D5FEF]">
-                  1-Click Admin Access
-                </p>
-                <p className="text-[11px] text-[#737791]">{language === 'vi' ? 'Tự động điền tài khoản hhh / hhh' : 'Auto-fill admin credentials hhh / hhh'}</p>
-              </div>
-            </div>
-            <span className="text-xs font-bold bg-white text-[#5D5FEF] px-2.5 py-1 rounded-lg shadow-sm">
-              {language === 'vi' ? 'Đăng nhập' : 'Sign In'}
-            </span>
-          </button>
-        </div>
 
         {/* Notice for MindPhoenix Users */}
         <div className="mt-6 p-3 rounded-xl bg-[#F8F9FA] text-center border border-[#EFF1F6]">

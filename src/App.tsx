@@ -9,6 +9,7 @@ import { OrdersPage } from './presentation/pages/OrdersPage';
 import { ProductsPage } from './presentation/pages/ProductsPage';
 import { LeaderboardPage } from './presentation/pages/LeaderboardPage';
 import { ContactsPage } from './presentation/pages/ContactsPage';
+import { LiveRubikPage } from './presentation/pages/LiveRubikPage';
 import { MessagesPage } from './presentation/pages/MessagesPage';
 import { SettingsPage } from './presentation/pages/SettingsPage';
 
@@ -27,7 +28,7 @@ const AppContent: React.FC = () => {
     );
   }
 
-  // Admin not logged in: only show admin login (single account hhh/hhh)
+  // Admin not logged in: only show admin login (single account)
   if (!token || !user) {
     return <LoginPage />;
   }
@@ -40,6 +41,7 @@ const AppContent: React.FC = () => {
       {activeTab === 'products' && <ProductsPage />}
       {activeTab === 'leaderboard' && <LeaderboardPage />}
       {activeTab === 'contacts' && <ContactsPage />}
+      {activeTab === 'live-rubik' && <LiveRubikPage />}
       {activeTab === 'messages' && <MessagesPage />}
       {activeTab === 'settings' && <SettingsPage />}
     </MainLayout>

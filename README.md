@@ -91,10 +91,7 @@ npm run dev
 - **Health Check**: `http://127.0.0.1:5005/health`
 
 ### 🔑 Authentication Credentials
-- **Demo Admin Account**:
-  - Email: `admin@mindphoenix.com`
-  - Password: `password123`
-  - *Or click "1-Click Demo Login" on the Login page.*
+- **Admin**: username `hhh`, password is `ADMIN_PASSWORD` from the server environment (`server/.env` locally).
 - **Registration**:
   - Sign up with any new email to create a custom profile stored directly in SQLite!
 

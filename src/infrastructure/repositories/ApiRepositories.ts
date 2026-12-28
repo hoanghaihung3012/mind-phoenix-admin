@@ -9,6 +9,7 @@ import {
   Message,
   AppSettings,
   Contact,
+  LiveRubikOverview,
   AnalyticsSummary,
   ClientSession,
 } from '../../domain/entities';
@@ -84,6 +85,18 @@ export class ApiContactRepository {
   }
   async deleteContact(id: string): Promise<{ success: boolean }> {
     return ApiClient.delete<{ success: boolean }>(`/contacts/${id}`);
+  }
+}
+
+export class ApiLiveRubikRepository {
+  async getOverview(): Promise<LiveRubikOverview> {
+    return ApiClient.get<LiveRubikOverview>('/live-rubik/submissions');
+  }
+  async getImage(id: string): Promise<Blob> {
+    return ApiClient.getBlob(`/live-rubik/submissions/${id}/image`);
+  }
+  async deleteSubmission(id: string): Promise<{ success: boolean }> {
+    return ApiClient.delete<{ success: boolean }>(`/live-rubik/submissions/${id}`);
   }
 }
 

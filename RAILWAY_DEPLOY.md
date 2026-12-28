@@ -24,7 +24,8 @@ Dự án đã được kiến trúc hoá theo **Clean Architecture** và hỗ tr
 2. Vào tab **Variables** -> Bấm **Add Reference**.
 3. Chọn biến `DATABASE_URL` từ service PostgreSQL vừa tạo.
 4. Thêm các biến môi trường sau:
-   - `JWT_SECRET`: Chuỗi ký tự bảo mật (ví dụ: `mindphoenix-super-jwt-secret-2026`)
+   - `ADMIN_PASSWORD`: Mật khẩu đăng nhập Admin (đặt mật khẩu mạnh, riêng cho trang này)
+   - `JWT_SECRET`: Chuỗi ngẫu nhiên dài, tạo bằng `openssl rand -hex 32`
    - `NODE_ENV`: `production`
 
 ---
@@ -36,9 +37,9 @@ Dự án đã được kiến trúc hoá theo **Clean Architecture** và hỗ tr
 - **Build Command**: `npm install && npm run build`
 - **Start Command**: `npm start` (chạy `node dist/index.js`)
 
-> 💡 **Tự động khởi tạo & Seed Database**: Khi chạy lần đầu, server sẽ tự động tạo toàn bộ schema (`users`, `orders`, `products`, `leaderboard`, `sales_reports`, `messages`, `app_settings`) và seed tài khoản Admin mặc định:
-> - **Email**: `admin@mindphoenix.com`
-> - **Password**: `password123`
+> 💡 **Tự động khởi tạo & Seed Database**: Khi chạy lần đầu, server sẽ tự động tạo toàn bộ schema (`users`, `orders`, `products`, `leaderboard`, `sales_reports`, `messages`, `app_settings`) và tài khoản Admin:
+> - **Tài khoản**: `hhh`
+> - **Mật khẩu**: giá trị của `ADMIN_PASSWORD`
 
 #### Cho Frontend Service (Client):
 - **Root Directory**: `client`

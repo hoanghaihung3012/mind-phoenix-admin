@@ -151,6 +151,20 @@ export interface AppSettings {
   };
 }
 
+export interface LiveRubikSubmission {
+  id: string;
+  youtubeName: string;
+  mimeType: string;
+  size: number;
+  createdAt: string;
+}
+
+export interface LiveRubikOverview {
+  items: LiveRubikSubmission[];
+  usedBytes: number;
+  maxBytes: number;
+}
+
 export interface Contact {
   id: string;
   name: string;

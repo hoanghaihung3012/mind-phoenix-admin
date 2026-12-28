@@ -22,6 +22,7 @@ const VI_TRANSLATIONS: Translations = {
   menuOrders: 'Đơn Hàng',
   menuProducts: 'Sản Phẩm',
   menuContacts: 'Khách Hàng Liên Hệ',
+  menuLiveRubik: 'Hình Live Rubik',
   menuMessages: 'Tin Nhắn & Hỗ Trợ',
   menuSettings: 'Cài Đặt Hệ Thống',
   menuLogout: 'Đăng xuất',
@@ -177,6 +178,23 @@ const VI_TRANSLATIONS: Translations = {
   colStreak: 'Chuỗi thắng',
   colSchool: 'Trường học',
 
+  // Live Rubik Page
+  liveRubikTitle: 'Hình Live Rubik',
+  liveRubikSub: 'Hình người xem gửi từ trang /live-rubik',
+  liveRubikImages: 'hình',
+  liveRubikStorage: 'Dung lượng',
+  liveRubikSearch: 'Tìm theo tên YouTube...',
+  liveRubikDownload: 'Tải về',
+  liveRubikDownloadAll: 'Tải tất cả',
+  liveRubikView: 'Xem hình',
+  liveRubikMore: 'Xem thêm',
+  liveRubikEmpty: 'Chưa có hình nào được gửi.',
+  liveRubikNoResults: 'Không có hình nào khớp với tên này.',
+  liveRubikDeleteConfirm: 'Xoá vĩnh viễn hình này?',
+  liveRubikLoadError: 'Không tải được danh sách hình. Hãy thử làm mới hoặc đăng nhập lại.',
+  liveRubikDownloadError: 'Có hình không tải về được. Hãy thử lại.',
+  liveRubikDeleteError: 'Không xoá được hình. Hãy thử lại.',
+
   // Contacts Page
   contactsTitle: 'Hộp Thư Khách Hàng Liên Hệ',
   contactsSub: 'Phản hồi yêu cầu hợp tác, bản quyền và tư vấn từ đối tác',
@@ -216,9 +234,8 @@ const VI_TRANSLATIONS: Translations = {
   loginUserLabel: 'Tên đăng nhập',
   loginPassLabel: 'Mật khẩu',
   loginBtn: 'Đăng nhập trang quản trị',
-  oneClickAdmin: '⚡ 1-Click Đăng Nhập Nhanh (hhh / hhh)',
-  securityNotice: 'Trang quản trị chỉ cấp quyền cho tài khoản Admin duy nhất (hhh / hhh). Không hỗ trợ đăng ký tự do.',
-  loginErrorWrongCreds: 'Tài khoản hoặc mật khẩu không chính xác. Sử dụng: hhh / hhh',
+  securityNotice: 'Trang quản trị chỉ cấp quyền cho tài khoản Admin duy nhất. Không hỗ trợ đăng ký tự do.',
+  loginErrorWrongCreds: 'Tài khoản hoặc mật khẩu không chính xác.',
 };
 
 const EN_TRANSLATIONS: Translations = {
@@ -237,6 +254,7 @@ const EN_TRANSLATIONS: Translations = {
   menuOrders: 'Orders',
   menuProducts: 'Products',
   menuContacts: 'Inquiries',
+  menuLiveRubik: 'Live Rubik Images',
   menuMessages: 'Messages & Support',
   menuSettings: 'Settings',
   menuLogout: 'Sign Out',
@@ -392,6 +410,23 @@ const EN_TRANSLATIONS: Translations = {
   colStreak: 'Streak',
   colSchool: 'School',
 
+  // Live Rubik Page
+  liveRubikTitle: 'Live Rubik Images',
+  liveRubikSub: 'Images viewers sent from the /live-rubik page',
+  liveRubikImages: 'images',
+  liveRubikStorage: 'Storage',
+  liveRubikSearch: 'Search by YouTube name...',
+  liveRubikDownload: 'Download',
+  liveRubikDownloadAll: 'Download all',
+  liveRubikView: 'View image',
+  liveRubikMore: 'Show more',
+  liveRubikEmpty: 'No images have been sent yet.',
+  liveRubikNoResults: 'No images match this name.',
+  liveRubikDeleteConfirm: 'Permanently delete this image?',
+  liveRubikLoadError: 'Could not load the images. Refresh or sign in again.',
+  liveRubikDownloadError: 'Some images could not be downloaded. Try again.',
+  liveRubikDeleteError: 'Could not delete the image. Try again.',
+
   // Contacts Page
   contactsTitle: 'Customer Inquiries Inbox',
   contactsSub: 'Review partnerships, licensing inquiries and feedback',
@@ -431,9 +466,8 @@ const EN_TRANSLATIONS: Translations = {
   loginUserLabel: 'Username',
   loginPassLabel: 'Password',
   loginBtn: 'Sign In to Portal',
-  oneClickAdmin: '⚡ 1-Click Admin Access (hhh / hhh)',
-  securityNotice: 'Restricted administrative portal. Only the designated Admin account (hhh / hhh) is permitted.',
-  loginErrorWrongCreds: 'Incorrect credentials. Please use: hhh / hhh',
+  securityNotice: 'Restricted administrative portal. Only the designated Admin account is permitted.',
+  loginErrorWrongCreds: 'Incorrect username or password.',
 };
 
 interface LanguageContextType {
